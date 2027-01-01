@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 288" role="img" aria-labelledby="title desc">
+  <title id="title">Três cubos, uma transação</title>
+  <desc id="desc">Vista superior esquemática. A prévia mantém os cubos em Z zero. A confirmação os move para Z dois metros. Desfazer restaura o estado inicial. O teste passou.</desc>
+  <defs>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="#354760"/>
+    </pattern>
+    <g id="board">
+      <rect width="208" height="130" rx="6" fill="#192940"/>
+      <rect width="208" height="130" rx="6" fill="url(#grid)"/>
+      <path d="M0 39H208M0 91H208" stroke="#6583a1" stroke-dasharray="3 4"/>
+      <text x="-46" y="44">0 m</text><text x="-46" y="96">2 m</text>
+    </g>
+    <g id="row" fill="#64e0c1" stroke="#112036" stroke-width="2">
+      <rect x="65" y="-13" width="26" height="26" rx="3"/>
+      <rect x="91" y="-13" width="26" height="26" rx="3"/>
+      <rect x="117" y="-13" width="26" height="26" rx="3"/>
+    </g>
+  </defs>
+  <rect width="900" height="288" rx="12" fill="#0f192b"/>
+  <g font-family="Consolas, monospace" font-size="15" fill="#b6cce0">
+    <text x="26" y="30" fill="#fff" font-weight="bold">Vista superior · posição em Z</text>
+    <text x="76" y="64">05   changes.preview</text>
+    <text x="366" y="64">06   changes.apply</text>
+    <text x="656" y="64">07   history.undo</text>
+    <g transform="translate(76 78)">
+      <use href="#board"/><use href="#row" y="39"/>
+      <use href="#row" y="91" opacity=".3"/>
+    </g>
+    <g transform="translate(366 78)">
+      <use href="#board"/><use href="#row" y="91"/>
+      <path d="M104 39v30m-6-6 6 6 6-6" fill="none" stroke="#64e0c1" stroke-width="2"/>
+    </g>
+    <g transform="translate(656 78)">
+      <use href="#board"/><use href="#row" y="39"/>
+      <path d="M104 91V61m-6 6 6-6 6 6" fill="none" stroke="#64e0c1" stroke-width="2"/>
+    </g>
+    <text x="26" y="244" fill="#fff">test simulated_agent_edits_three_cubes_and_undoes_batch ... ok</text>
+    <text x="26" y="268" fill="#64e0c1">test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s</text>
+  </g>
+</svg>

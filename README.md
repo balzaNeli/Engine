@@ -1,12 +1,45 @@
 # Engine 3D em Rust para pessoas e agentes de IA
 
-A meta é permitir que uma pessoa no editor e um agente sem interface gráfica usem os mesmos comandos para criar, inspecionar e editar cenas. Por exemplo, um agente deverá conseguir criar, enquadrar, mover e remover um cubo, verificando o resultado de cada operação offline.
+[![Build local de release verificado em e82e621](https://img.shields.io/badge/build_local-e82e621_passou-167455)](scripts/verify.ps1)
+[![Workspace 0.1.0 em desenvolvimento](https://img.shields.io/badge/workspace-0.1.0_dev-275d9a)](Cargo.toml)
+[![Licença Apache 2.0](https://img.shields.io/badge/licença-Apache_2.0-65469c)](LICENSE)
 
-**Comece pelo [roadmap](docs/ROADMAP.md)** para acompanhar a sequência vigente dos marcos. O primeiro, M0, prepara o repositório e a verificação local no Windows. Ainda não há um executável da engine.
+Crie cenas 3D, consulte entidades e desfaça edições em lote com uma API Rust que funciona offline, sem GPU ou modelo de IA. O projeto reúne três bibliotecas. Por enquanto, as cenas ficam em memória e são descartadas ao encerrar a instância.
+
+## Demonstração
+
+![Prévia, aplicação e reversão do movimento de três cubos, com a saída do teste](docs/demo-cenas.gif)
+
+[Ver as três etapas lado a lado, sem animação](docs/demo-cenas.svg)
+
+O [agente simulado](crates/engine_authoring/tests/scenes.rs) posiciona três cubos sobre uma plataforma, prevê o deslocamento de dois metros em Z e confirma os três movimentos de uma só vez. Depois, desfaz a edição e compara cada entidade com seu estado inicial. A figura combina um esquema visto de cima com a saída do teste. Os números indicam revisões.
+
+## Instalação e primeiro teste
+
+1. No Windows x64, instale Git, Windows PowerShell 5.1 e as ferramentas de compilação do Visual Studio com MSVC x64 e Windows SDK.
+2. Instale o [Rust pelo rustup](https://rustup.rs/) com a toolchain estável `x86_64-pc-windows-msvc`. Verifique se Cargo, rustfmt e Clippy estão no `PATH`. A referência local é Rust 1.100.1. A versão mínima ainda não foi definida.
+3. Clone ou extraia o repositório e abra o PowerShell na pasta que contém o [Cargo.toml](Cargo.toml). Baixe as dependências uma vez e compile as bibliotecas.
+
+```powershell
+cargo fetch --locked
+cargo build --workspace --release --locked --offline
+```
+
+4. Execute a demonstração offline.
+
+```powershell
+cargo test --locked --offline -p engine_authoring --test scenes simulated_agent_edits_three_cubes_and_undoes_batch -- --exact
+```
+
+Confira se o resumo mostra `1 passed` e `0 failed`. Para testar todos os cenários, remova o nome do teste e `-- --exact`. Ainda não há executável, editor, renderizador, CLI ou servidor MCP.
+
+## Roteiro
+
+O [roadmap](docs/ROADMAP.md) organiza os marcos. O objetivo é que pessoas no editor e agentes sem interface gráfica usem os mesmos comandos.
 
 A [especificação da versão 0.1](docs/superpowers/specs/2027-01-01-engine-3d-ai-native-design.md) define os critérios de aceite. A etapa 0.1-A prevê autoria por programa, persistência e inspeção sem janela. A 0.1-B acrescenta o editor e a colaboração local.
 
-## M1 — sessão em memória
+## API de sessão em memória (M1)
 
 O [catálogo original](docs/contracts/m1.json) preserva a referência de compatibilidade. Os [exemplos de sessão](crates/engine_authoring/tests/execution.rs) usam apenas as bibliotecas locais.
 
@@ -15,7 +48,7 @@ O [catálogo original](docs/contracts/m1.json) preserva a referência de compati
 - `Engine::query` aceita engine.version, engine.describe, engine.status, engine.capabilities, commands.list, commands.describe e history.list. Use args vazio, exceto em commands.describe, que recebe name. As consultas continuam disponíveis após encerramento.
 - `Engine::execute` aceita engine.start e engine.stop no perfil de controle. A revisão começa em zero e avança uma vez por transição aceita. O ID de pedido correlaciona a resposta, sem deduplicação durável. history.list e Engine::events mostram as mesmas transições locais, sem histórico de projeto ou Undo.
 
-Exemplo de entrada Rust desserializável como Request para iniciar uma instância pronta.
+Desserialize o JSON abaixo como `Request` e passe-o a `Engine::execute` para iniciar uma instância pronta.
 
 ```json
 {"api_version":1,"operation":"engine.start","version":1,"args":{},"request_id":"inicio-1","expected_revision":0}
@@ -29,7 +62,7 @@ Resultado esperado em caso de sucesso.
 
 Em falha, examine error.code, error.path e error.message. A revisão e os eventos permanecem intactos. Para publicar uma revisão deliberada de schemas, execute `cargo test --locked -p engine_authoring --test compatibility -- --ignored publish_schema`, revise o diff e rode a suíte normal. Uma quebra de contrato requer nova versão.
 
-## M2 — Cenas em memória
+## API de cenas em memória (M2)
 
 Consulte o [catálogo atual](docs/contracts/m2.json) e o [teste do agente simulado](crates/engine_authoring/tests/scenes.rs). Execute `cargo test --locked --offline -p engine_authoring --test scenes`. Não há servidor, renderização ou persistência em disco.
 
@@ -54,9 +87,7 @@ Em uma instância com `Access::Control`, envie a primeira mensagem a `Engine::ex
 
 ## Desenvolvimento no Windows
 
-Use Windows x64, Git, Windows PowerShell 5.1, as ferramentas de build MSVC x64 com o Windows SDK e a toolchain Rust estável `x86_64-pc-windows-msvc` com Cargo, rustfmt e Clippy no `PATH`. Rust e Cargo 1.100.1 são a referência usada no M0. O repositório não fixa uma versão de toolchain nem estabelece uma versão mínima do Rust.
-
-Em um ambiente novo, prepare o cache uma vez com `cargo fetch --locked`. Depois execute na raiz estes comandos durante o desenvolvimento.
+Com o cache preparado, execute na raiz durante o desenvolvimento.
 
 ```powershell
 cargo fmt --all
@@ -82,15 +113,15 @@ O ensaio retorna `0` quando o clone limpo passa e uma fonte Rust mal formatada i
 
 As bibliotecas usam o cache de pacotes para a verificação offline. O [guia de desenvolvimento](docs/desenvolvimento.md) descreve os critérios de qualidade do projeto.
 
+## Comunidade e licença
+
+Consulte o [guia de contribuição](CONTRIBUTING.md), o [código de conduta](CODE_OF_CONDUCT.md) e o [histórico de mudanças](CHANGELOG.md). Relate vulnerabilidades em privado seguindo a [política de segurança](SECURITY.md).
+
+O projeto é distribuído sob a [Apache License 2.0](LICENSE).
+
 ## Guias históricos
 
-O texto a seguir registra as propostas iniciais de 01/01/2027. Consulte o roadmap para os marcos vigentes.
-
-**Comece pela [integração com IA](docs/08-ia.md).** A IA e o usuário controlam a mesma engine. Cada recurso deve ter comandos consultáveis, resultados verificáveis e testes. A primeira demonstração deve permitir que um agente crie, enquadre, edite e remova um cubo sem clicar na interface.
-
-O primeiro objetivo é abrir um editor nativo no Windows, selecionar um cubo e mudar sua posição pelo Inspector enquanto a câmera navega pela cena. A versão 0.1 será considerada pronta quando esse fluxo passar nos [testes de aceitação](docs/06-validacao.md).
-
-A pasta do projeto estava vazia antes desta pesquisa. Estes documentos descrevem o projeto proposto. Ainda não existe um executável da engine.
+Estes guias registram propostas iniciais. Em caso de divergência, siga a especificação 0.1.
 
 | Ordem | Guia | Decisão principal |
 |---|---|---|
@@ -101,7 +132,4 @@ A pasta do projeto estava vazia antes desta pesquisa. Estes documentos descrevem
 | 5 | [Cenas e assets](docs/05-cenas.md) | Como salvar e importar do Blender |
 | 6 | [Marcos e testes](docs/06-validacao.md) | Como comprovar cada entrega |
 | 7 | [Evolução e distribuição](docs/07-runtime.md) | Como chegar a um jogo independente |
-
-Em M1, validar a descoberta de comandos sem interface e testar o driver com uma janela simples. Em M2, conectar o primeiro cliente MCP antes de desenvolver os painéis.
-
-Pesquisa de 01/01/2027. Os links em cada guia apontam para as fontes técnicas. Controles, formatos internos, nomes e metas são propostas para este projeto.
+| 8 | [Integração com IA](docs/08-ia.md) | Como automatizar a autoria |
