@@ -629,6 +629,47 @@
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "description": "Resultado v1. Apenas um de result ou error está presente.",
+    "oneOf": [
+      {
+        "not": {
+          "required": [
+            "error"
+          ]
+        },
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      {
+        "not": {
+          "required": [
+            "result"
+          ]
+        },
+        "properties": {
+          "error": {
+            "type": "object"
+          },
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    ],
     "properties": {
       "error": {
         "anyOf": [
@@ -638,19 +679,25 @@
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Motivo de uma chamada rejeitada."
       },
       "ok": {
+        "description": "Indica qual ramo da resposta está presente.",
         "type": "boolean"
       },
       "request_id": {
+        "description": "Correlação recebida na chamada, quando informada.",
         "type": [
           "string",
           "null"
         ]
       },
-      "result": true,
+      "result": {
+        "description": "Objeto ou lista descritos pelo schema da operação em sucesso."
+      },
       "revision": {
+        "description": "Número de transições confirmadas nesta instância.",
         "format": "uint64",
         "minimum": 0,
         "type": "integer"

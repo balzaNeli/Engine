@@ -152,7 +152,22 @@ impl Registry {
     }
     /// Registra uma operação uma vez, sem sobrescrever uma anterior.
     pub fn register(&mut self, op: Operation) -> Result<(), Code> {
-        let d = op.metadata();
+        self.insert(op, op.metadata())
+    }
+
+    fn insert(&mut self, op: Operation, d: Descriptor) -> Result<(), Code> {
+        if d.name.trim().is_empty()
+            || d.description.trim().is_empty()
+            || d.errors.is_empty()
+            || d.permission.is_empty()
+            || d.verify_with.is_empty()
+            || d.version == 0
+            || !d.example.is_object()
+            || !d.input_schema.is_object()
+            || !d.output_schema.is_object()
+        {
+            return Err(Code::InvalidArgument);
+        }
         match self.0.entry(d.name.clone()) {
             Entry::Occupied(_) => Err(Code::DuplicateOperation),
             Entry::Vacant(e) => {
@@ -365,3 +380,26 @@ impl Engine {
     }
 }
 use serde::Deserialize;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn incomplete_metadata_never_reaches_the_catalog() {
+        let mut registry = Registry::default();
+        for field in ["description", "errors", "input", "output"] {
+            let mut d = Operation::Start.metadata();
+            match field {
+                "description" => d.description.clear(),
+                "errors" => d.errors.clear(),
+                "input" => d.input_schema = Value::Null,
+                _ => d.output_schema = Value::Null,
+            }
+            assert_eq!(
+                registry.insert(Operation::Start, d),
+                Err(Code::InvalidArgument)
+            );
+        }
+        assert!(registry.list(Access::Control).is_empty());
+    }
+}

@@ -99,3 +99,14 @@ fn publish_schema() -> std::io::Result<()> {
     )?;
     fs::write(file, serde_json::to_string_pretty(&catalog())? + "\n")
 }
+
+#[test]
+fn response_schema_discriminates_success_and_failure() {
+    let s = catalog();
+    let choices = &s["response"]["oneOf"];
+    for (index, key, other) in [(0, "result", "error"), (1, "error", "result")] {
+        assert_eq!(choices[index]["properties"]["ok"]["const"], index == 0);
+        assert_eq!(choices[index]["required"], json!([key]));
+        assert_eq!(choices[index]["not"]["required"], json!([other]));
+    }
+}

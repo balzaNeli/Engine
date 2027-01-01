@@ -52,14 +52,22 @@ pub struct Failure {
 }
 /// Resultado v1. Apenas um de result ou error está presente.
 #[derive(Debug, Serialize, JsonSchema)]
-#[allow(missing_docs)]
+#[schemars(extend("oneOf" = [
+    {"properties":{"ok":{"const":true},"result":{"type":["object","array"]}},"required":["result"],"not":{"required":["error"]}},
+    {"properties":{"ok":{"const":false},"error":{"type":"object"}},"required":["error"],"not":{"required":["result"]}}
+]))]
 pub struct Response {
+    /// Indica qual ramo da resposta está presente.
     pub ok: bool,
+    /// Número de transições confirmadas nesta instância.
     pub revision: u64,
+    /// Correlação recebida na chamada, quando informada.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub request_id: Option<String>,
+    /// Objeto ou lista descritos pelo schema da operação em sucesso.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub result: Option<Value>,
+    /// Motivo de uma chamada rejeitada.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<Failure>,
 }

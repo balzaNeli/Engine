@@ -104,3 +104,20 @@ fn authorization_and_conflicts() {
         )
     );
 }
+
+#[test]
+fn repeated_start_does_not_publish_even_with_current_revision() {
+    let mut e = engine(Access::Control);
+    let mut start = req("engine.start");
+    assert!(e.execute(&start).ok);
+    start.request_id = Some("second".into());
+    start.expected_revision = Some(1);
+    let failed = e.execute(&start);
+    assert_eq!(failed.error.map(|f| f.code), Some(Code::InvalidTransition));
+    assert_eq!(failed.revision, 1);
+    assert_eq!(e.events().len(), 1);
+    assert_eq!(
+        e.query(&req("engine.status")).result,
+        Some(json!({"phase":"running"}))
+    );
+}
