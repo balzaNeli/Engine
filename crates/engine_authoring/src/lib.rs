@@ -1,0 +1,159 @@
+//! Autoria em memória. O perfil é definido pelo chamador confiável, nunca pelos argumentos.
+use engine_contracts::*;
+use schemars::{JsonSchema, schema_for};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, btree_map::Entry};
+
+/// Perfil de uso local. Controle inclui leitura.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Access {
+    Read,
+    Control,
+}
+/// Conjunto fechado de executores compilados em M1.
+#[derive(Clone, Copy)]
+pub enum Operation {
+    Version,
+    Describe,
+    Status,
+    Capabilities,
+    List,
+    Lookup,
+    History,
+    Start,
+    Stop,
+}
+fn schema<T: JsonSchema>() -> Value {
+    schema_for!(T).to_value()
+}
+impl Operation {
+    fn metadata(self) -> Descriptor {
+        use Operation::*;
+        let (name, description, output_schema) = match self {
+            Version => (
+                "engine.version",
+                "Versões do pacote e da API.",
+                schema::<engine_contracts::Version>(),
+            ),
+            Describe => (
+                "engine.describe",
+                "Resumo do ambiente lógico e catálogo autorizado.",
+                schema::<Description>(),
+            ),
+            Status => (
+                "engine.status",
+                "Fase da instância.",
+                schema::<engine_contracts::Status>(),
+            ),
+            Capabilities => (
+                "engine.capabilities",
+                "Capacidades concedidas nesta sessão.",
+                schema::<Vec<String>>(),
+            ),
+            List => (
+                "commands.list",
+                "Operações autorizadas em ordem de nome.",
+                schema::<Vec<String>>(),
+            ),
+            Lookup => (
+                "commands.describe",
+                "Contrato de uma operação visível.",
+                schema::<Descriptor>(),
+            ),
+            History => (
+                "history.list",
+                "Transições confirmadas desde a criação da instância.",
+                schema::<Vec<Event>>(),
+            ),
+            Start => (
+                "engine.start",
+                "Inicia uma instância pronta.",
+                schema::<engine_contracts::Status>(),
+            ),
+            Stop => (
+                "engine.stop",
+                "Encerra uma instância em execução.",
+                schema::<engine_contracts::Status>(),
+            ),
+        };
+        let mutation = matches!(self, Start | Stop);
+        let (input_schema, example) = if matches!(self, Lookup) {
+            (
+                schema::<engine_contracts::Lookup>(),
+                json!({"name":"engine.status"}),
+            )
+        } else {
+            (schema::<Empty>(), json!({}))
+        };
+        Descriptor {
+            name: name.into(),
+            version: 1,
+            description: description.into(),
+            effect: if mutation {
+                Effect::Lifecycle
+            } else {
+                Effect::Query
+            },
+            permission: if mutation {
+                "engine.control"
+            } else {
+                "engine.read"
+            }
+            .into(),
+            headless: true,
+            reversible: false,
+            example,
+            input_schema,
+            output_schema,
+            verify_with: if mutation { "engine.status" } else { name }.into(),
+        }
+    }
+}
+/// Catálogo ordenado. O descritor é derivado do executor, sem nomes arbitrários.
+#[derive(Default)]
+pub struct Registry(BTreeMap<String, (Operation, Descriptor)>);
+impl Registry {
+    /// Compõe as operações da versão atual e rejeita colisões.
+    pub fn standard() -> Result<Self, Code> {
+        use Operation::*;
+        let mut r = Self::default();
+        for op in [
+            Version,
+            Describe,
+            Status,
+            Capabilities,
+            List,
+            Lookup,
+            History,
+            Start,
+            Stop,
+        ] {
+            r.register(op)?;
+        }
+        Ok(r)
+    }
+    /// Registra uma operação uma vez, sem sobrescrever uma anterior.
+    pub fn register(&mut self, op: Operation) -> Result<(), Code> {
+        let d = op.metadata();
+        match self.0.entry(d.name.clone()) {
+            Entry::Occupied(_) => Err(Code::DuplicateOperation),
+            Entry::Vacant(e) => {
+                e.insert((op, d));
+                Ok(())
+            }
+        }
+    }
+    /// Operações disponíveis para o perfil.
+    pub fn list(&self, access: Access) -> Vec<String> {
+        self.0
+            .values()
+            .filter(|(_, d)| access == Access::Control || d.effect == Effect::Query)
+            .map(|(_, d)| d.name.clone())
+            .collect()
+    }
+    /// Oculta operações sem autorização.
+    pub fn describe(&self, name: &str, access: Access) -> Option<&Descriptor> {
+        let (_, d) = self.0.get(name)?;
+        (access == Access::Control || d.effect == Effect::Query).then_some(d)
+    }
+}

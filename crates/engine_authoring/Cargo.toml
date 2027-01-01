@@ -1,0 +1,15 @@
+[package]
+name = "engine_authoring"
+edition.workspace = true
+version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+engine_core.workspace = true
+engine_contracts.workspace = true
