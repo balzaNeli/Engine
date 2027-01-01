@@ -76,6 +76,10 @@ try {
             throw 'candidate_missing: scripts/verify.ps1 is absent from the working tree.'
         }
         Copy-Item -LiteralPath $source -Destination $verifier
+        & git -C $checkout add -- scripts/verify.ps1
+        if ($LASTEXITCODE -ne 0) {
+            throw 'candidate_index: could not stage the candidate in the clone.'
+        }
     }
     if (-not (Test-Path -LiteralPath $verifier -PathType Leaf)) {
         throw 'verifier_missing: scripts/verify.ps1 is absent from the captured HEAD.'
@@ -92,12 +96,20 @@ try {
         throw "clean_events: unexpected event sequence: $($cleanEvents -join ', ')."
     }
 
-    $trackedChanges = & git -C $checkout status --porcelain --untracked-files=no
-    if ($LASTEXITCODE -ne 0) {
-        throw 'git_status: could not inspect the checkout.'
-    }
-    if ($trackedChanges) {
-        throw "tracked_files_changed: $($trackedChanges -join ', ')."
+    if ($Candidate) {
+        # The clone's index includes the intentional overlay, so compare the working files to it.
+        & git -C $checkout diff --exit-code --
+        if ($LASTEXITCODE -ne 0) {
+            throw 'tracked_files_changed: candidate checkout differs from its index or git diff failed.'
+        }
+    } else {
+        $trackedChanges = & git -C $checkout status --porcelain --untracked-files=no
+        if ($LASTEXITCODE -ne 0) {
+            throw 'git_status: could not inspect the checkout.'
+        }
+        if ($trackedChanges) {
+            throw "tracked_files_changed: $($trackedChanges -join ', ')."
+        }
     }
     Write-Output "PASS clean_checkout exit=$($clean.ExitCode)"
 
