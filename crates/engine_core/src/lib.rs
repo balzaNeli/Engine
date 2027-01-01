@@ -1,5 +1,7 @@
 //! Ciclo lógico local, independente de dispositivos e protocolos.
 
+pub mod scene;
+
 /// Estado de uma instância. Uma instância encerrada não reinicia.
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub enum Phase {
