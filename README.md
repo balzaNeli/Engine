@@ -6,11 +6,34 @@ A meta é permitir que uma pessoa no editor e um agente sem interface gráfica u
 
 A [especificação da versão 0.1](docs/superpowers/specs/2027-01-01-engine-3d-ai-native-design.md) define os critérios de aceite. A etapa 0.1-A prevê autoria por programa, persistência e inspeção sem janela. A 0.1-B acrescenta o editor e a colaboração local.
 
+## M1 — sessão em memória
+
+O [catálogo v1](docs/contracts/m1.json) descreve os envelopes e os schemas de argumentos e resultados. [Exemplos executáveis](crates/engine_authoring/tests/execution.rs) usam apenas as bibliotecas locais. Não há servidor, ECS, janela ou GPU.
+
+- `engine_core` controla as fases ready → running → stopped. Para reiniciar, crie outra instância.
+- `engine_contracts` define Request, Response, erros e descritores. `engine_authoring` oferece Engine e um registro ordenado. O integrador confiável escolhe Access::Read ou Access::Control ao criar a instância. Esse filtro local não autentica processos.
+- `Engine::query` aceita engine.version, engine.describe, engine.status, engine.capabilities, commands.list, commands.describe e history.list. Use args vazio, exceto em commands.describe, que recebe name. As consultas continuam disponíveis após encerramento.
+- `Engine::execute` aceita engine.start e engine.stop no perfil de controle. A revisão começa em zero e avança uma vez por transição aceita. O ID de pedido correlaciona a resposta, sem deduplicação durável. history.list e Engine::events mostram as mesmas transições locais, sem histórico de projeto ou Undo.
+
+Exemplo de entrada Rust desserializável como Request para iniciar uma instância pronta.
+
+```json
+{"api_version":1,"operation":"engine.start","version":1,"args":{},"request_id":"inicio-1","expected_revision":0}
+```
+
+Resultado esperado em caso de sucesso.
+
+```json
+{"ok":true,"revision":1,"request_id":"inicio-1","result":{"phase":"running"}}
+```
+
+Em falha, examine error.code, error.path e error.message. A revisão e os eventos permanecem intactos. Para publicar uma revisão deliberada de schemas, execute `cargo test --locked -p engine_authoring --test compatibility -- --ignored publish_schema`, revise o diff e rode a suíte normal. Uma quebra de contrato requer nova versão.
+
 ## Desenvolvimento no Windows
 
 Use Windows x64, Git, Windows PowerShell 5.1, as ferramentas de build MSVC x64 com o Windows SDK e a toolchain Rust estável `x86_64-pc-windows-msvc` com Cargo, rustfmt e Clippy no `PATH`. Rust e Cargo 1.100.1 são a referência usada no M0. O repositório não fixa uma versão de toolchain nem estabelece uma versão mínima do Rust.
 
-Execute na raiz estes comandos durante o desenvolvimento.
+Em um ambiente novo, prepare o cache uma vez com `cargo fetch --locked`. Depois execute na raiz estes comandos durante o desenvolvimento.
 
 ```powershell
 cargo fmt --all
@@ -34,7 +57,7 @@ powershell.exe -NoProfile -NonInteractive -File scripts/test-verify.ps1
 
 O ensaio retorna `0` quando o clone limpo passa e uma fonte Rust mal formatada inserida apenas no clone produz `FAIL fmt` sem iniciar outra etapa. Violações desse contrato retornam `1`. Antes do commit, `-Candidate` aplica ao clone apenas a cópia de trabalho de `scripts/verify.ps1`.
 
-O M0 contém somente o workspace e a biblioteca `engine_core`, sem dependências Cargo externas. A verificação offline não depende de cache externo nesse marco. A primeira dependência externa exigirá preparar o cache com acesso autorizado e o lockfile antes de iniciar a verificação offline. O [guia de desenvolvimento](docs/desenvolvimento.md) descreve os critérios de qualidade do projeto.
+O núcleo permanece sem dependências externas. As outras duas bibliotecas usam o cache de pacotes para a verificação offline. O [guia de desenvolvimento](docs/desenvolvimento.md) descreve os critérios de qualidade do projeto.
 
 ## Guias históricos
 

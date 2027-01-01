@@ -77,6 +77,21 @@ impl Operation {
             ),
         };
         let mutation = matches!(self, Start | Stop);
+        let mut errors = vec![
+            Code::InvalidArgument,
+            Code::UnsupportedVersion,
+            Code::InternalError,
+        ];
+        if mutation {
+            errors.extend([
+                Code::AccessDenied,
+                Code::InvalidTransition,
+                Code::RevisionConflict,
+            ]);
+        }
+        if matches!(self, Lookup) {
+            errors.push(Code::UnknownOperation);
+        }
         let (input_schema, example) = if matches!(self, Lookup) {
             (
                 schema::<engine_contracts::Lookup>(),
@@ -102,6 +117,9 @@ impl Operation {
             .into(),
             headless: true,
             reversible: false,
+            errors,
+            requires_revision: mutation,
+            requires_request_id: mutation,
             example,
             input_schema,
             output_schema,

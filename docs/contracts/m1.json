@@ -1,0 +1,666 @@
+{
+  "operations": [
+    {
+      "description": "Contrato de uma operação visível.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "UNKNOWN_OPERATION"
+      ],
+      "example": {
+        "name": "engine.status"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Identificador exato de operação no catálogo.",
+        "properties": {
+          "name": {
+            "description": "Nome qualificado.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "Lookup",
+        "type": "object"
+      },
+      "name": "commands.describe",
+      "output_schema": {
+        "$defs": {
+          "Code": {
+            "description": "Códigos públicos independentes do texto do erro.",
+            "enum": [
+              "DUPLICATE_OPERATION",
+              "UNKNOWN_OPERATION",
+              "INVALID_ARGUMENT",
+              "UNSUPPORTED_VERSION",
+              "INVALID_TRANSITION",
+              "REVISION_CONFLICT",
+              "ACCESS_DENIED",
+              "INTERNAL_ERROR"
+            ],
+            "type": "string"
+          },
+          "Effect": {
+            "description": "Classificação usada para separar consultas de controle.",
+            "oneOf": [
+              {
+                "const": "query",
+                "description": "Leitura pura.",
+                "type": "string"
+              },
+              {
+                "const": "lifecycle",
+                "description": "Transição local.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Metadados e schemas do argumento e resultado da operação.",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "effect": {
+            "$ref": "#/$defs/Effect"
+          },
+          "errors": {
+            "description": "Erros possíveis no despacho desta operação.",
+            "items": {
+              "$ref": "#/$defs/Code"
+            },
+            "type": "array"
+          },
+          "example": true,
+          "headless": {
+            "type": "boolean"
+          },
+          "input_schema": true,
+          "name": {
+            "type": "string"
+          },
+          "output_schema": true,
+          "permission": {
+            "type": "string"
+          },
+          "requires_request_id": {
+            "description": "O chamador precisa fornecer uma chave de correlação.",
+            "type": "boolean"
+          },
+          "requires_revision": {
+            "description": "O chamador precisa informar expected_revision.",
+            "type": "boolean"
+          },
+          "reversible": {
+            "type": "boolean"
+          },
+          "verify_with": {
+            "type": "string"
+          },
+          "version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "description",
+          "effect",
+          "permission",
+          "headless",
+          "reversible",
+          "errors",
+          "requires_revision",
+          "requires_request_id",
+          "example",
+          "input_schema",
+          "output_schema",
+          "verify_with"
+        ],
+        "title": "Descriptor",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "commands.describe",
+      "version": 1
+    },
+    {
+      "description": "Operações autorizadas em ordem de nome.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "commands.list",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "items": {
+          "type": "string"
+        },
+        "title": "Array_of_string",
+        "type": "array"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "commands.list",
+      "version": 1
+    },
+    {
+      "description": "Capacidades concedidas nesta sessão.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.capabilities",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "items": {
+          "type": "string"
+        },
+        "title": "Array_of_string",
+        "type": "array"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.capabilities",
+      "version": 1
+    },
+    {
+      "description": "Resumo do ambiente lógico e catálogo autorizado.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.describe",
+      "output_schema": {
+        "$defs": {
+          "Version": {
+            "description": "Versões distintas do pacote e do contrato.",
+            "properties": {
+              "api_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "engine_version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "api_version"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Descoberta resumida da sessão.",
+        "properties": {
+          "headless": {
+            "type": "boolean"
+          },
+          "operations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "version": {
+            "$ref": "#/$defs/Version"
+          }
+        },
+        "required": [
+          "version",
+          "headless",
+          "operations"
+        ],
+        "title": "Description",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.describe",
+      "version": 1
+    },
+    {
+      "description": "Inicia uma instância pronta.",
+      "effect": "lifecycle",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "ACCESS_DENIED",
+        "INVALID_TRANSITION",
+        "REVISION_CONFLICT"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.start",
+      "output_schema": {
+        "$defs": {
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Estado atual, sem recursos transitórios.",
+        "properties": {
+          "phase": {
+            "$ref": "#/$defs/State",
+            "description": "Fase lógica."
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": false,
+      "verify_with": "engine.status",
+      "version": 1
+    },
+    {
+      "description": "Fase da instância.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.status",
+      "output_schema": {
+        "$defs": {
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Estado atual, sem recursos transitórios.",
+        "properties": {
+          "phase": {
+            "$ref": "#/$defs/State",
+            "description": "Fase lógica."
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.status",
+      "version": 1
+    },
+    {
+      "description": "Encerra uma instância em execução.",
+      "effect": "lifecycle",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "ACCESS_DENIED",
+        "INVALID_TRANSITION",
+        "REVISION_CONFLICT"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.stop",
+      "output_schema": {
+        "$defs": {
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Estado atual, sem recursos transitórios.",
+        "properties": {
+          "phase": {
+            "$ref": "#/$defs/State",
+            "description": "Fase lógica."
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": false,
+      "verify_with": "engine.status",
+      "version": 1
+    },
+    {
+      "description": "Versões do pacote e da API.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.version",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Versões distintas do pacote e do contrato.",
+        "properties": {
+          "api_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "engine_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "engine_version",
+          "api_version"
+        ],
+        "title": "Version",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.version",
+      "version": 1
+    },
+    {
+      "description": "Transições confirmadas desde a criação da instância.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "history.list",
+      "output_schema": {
+        "$defs": {
+          "Event": {
+            "description": "Evento de transição confirmada, ordenado por revisão local.",
+            "properties": {
+              "operation": {
+                "type": "string"
+              },
+              "phase": {
+                "$ref": "#/$defs/State"
+              },
+              "revision": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "revision",
+              "operation",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "items": {
+          "$ref": "#/$defs/Event"
+        },
+        "title": "Array_of_Event",
+        "type": "array"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "history.list",
+      "version": 1
+    }
+  ],
+  "request": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "Pedido v1. O identificador serve para correlacionar chamadas locais.",
+    "properties": {
+      "api_version": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "args": true,
+      "expected_revision": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "operation": {
+        "type": "string"
+      },
+      "request_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "version": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "api_version",
+      "operation",
+      "version",
+      "args"
+    ],
+    "title": "Request",
+    "type": "object"
+  },
+  "response": {
+    "$defs": {
+      "Code": {
+        "description": "Códigos públicos independentes do texto do erro.",
+        "enum": [
+          "DUPLICATE_OPERATION",
+          "UNKNOWN_OPERATION",
+          "INVALID_ARGUMENT",
+          "UNSUPPORTED_VERSION",
+          "INVALID_TRANSITION",
+          "REVISION_CONFLICT",
+          "ACCESS_DENIED",
+          "INTERNAL_ERROR"
+        ],
+        "type": "string"
+      },
+      "Failure": {
+        "description": "Detalhe estruturado sem expor dados de outra sessão.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/Code"
+          },
+          "message": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "operation",
+          "path",
+          "message"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Resultado v1. Apenas um de result ou error está presente.",
+    "properties": {
+      "error": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Failure"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "request_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "result": true,
+      "revision": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "ok",
+      "revision"
+    ],
+    "title": "Response",
+    "type": "object"
+  }
+}

@@ -74,6 +74,12 @@ pub struct Descriptor {
     pub permission: String,
     pub headless: bool,
     pub reversible: bool,
+    /// Erros possíveis no despacho desta operação.
+    pub errors: Vec<Code>,
+    /// O chamador precisa informar expected_revision.
+    pub requires_revision: bool,
+    /// O chamador precisa fornecer uma chave de correlação.
+    pub requires_request_id: bool,
     pub example: Value,
     pub input_schema: Value,
     pub output_schema: Value,
