@@ -1,5 +1,33 @@
 use engine_core::scene::{Id, MeshRenderer, Record, Scene, SceneError, Transform};
 
+#[test]
+fn identity_and_right_handed_rotation() -> Result<(), SceneError> {
+    let mut scene = Scene::default();
+    let root = Id::from_u128(1);
+    let child = Id::from_u128(2);
+    let mut parent = Record::default();
+    scene.apply(
+        &[
+            (root, Some(parent.clone())),
+            (child, Some(node(Some(root)))),
+        ]
+        .into(),
+    )?;
+    assert_eq!(
+        scene.global(root),
+        Some([
+            1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.
+        ])
+    );
+    // +90° em Y leva o eixo X para -Z. A translação do pai é aplicada por último.
+    parent.transform.rotation = [0., 1., 0., 1.];
+    parent.transform.position = [3., 0., 0.];
+    scene.apply(&[(root, Some(parent))].into())?;
+    let world = scene.global(child).ok_or(SceneError::MissingParent)?;
+    assert!((world[12] - 3.).abs() < 1e-5 && (world[14] + 1.).abs() < 1e-5);
+    Ok(())
+}
+
 fn node(parent: Option<Id>) -> Record {
     Record {
         parent,
