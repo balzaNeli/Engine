@@ -80,6 +80,10 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw 'candidate_index: could not stage the candidate in the clone.'
         }
+        $baselineTree = & git -C $checkout write-tree
+        if ($LASTEXITCODE -ne 0) {
+            throw 'candidate_index: could not record the candidate index tree.'
+        }
     }
     if (-not (Test-Path -LiteralPath $verifier -PathType Leaf)) {
         throw 'verifier_missing: scripts/verify.ps1 is absent from the captured HEAD.'
@@ -97,7 +101,10 @@ try {
     }
 
     if ($Candidate) {
-        # The clone's index includes the intentional overlay, so compare the working files to it.
+        & git -C $checkout diff --cached --exit-code $baselineTree --
+        if ($LASTEXITCODE -ne 0) {
+            throw 'tracked_files_changed: candidate index differs from its baseline tree or git diff failed.'
+        }
         & git -C $checkout diff --exit-code --
         if ($LASTEXITCODE -ne 0) {
             throw 'tracked_files_changed: candidate checkout differs from its index or git diff failed.'
