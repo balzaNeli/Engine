@@ -1,0 +1,3729 @@
+{
+  "operations": [
+    {
+      "description": "Confirma até 500 operações na mesma cena. Omita scene_id nos argumentos internos. Informe id ao criar entidades.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "commands": [
+          {
+            "args": {
+              "entity_id": "50000000-0000-4000-8000-000000000002",
+              "name": "Objeto"
+            },
+            "operation": "entity.rename",
+            "version": 1
+          }
+        ],
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$defs": {
+          "BatchOperation": {
+            "description": "Formas permitidas de um passo no lote da cena. A revisão pertence ao lote.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/CreateArgs"
+                  },
+                  "operation": {
+                    "const": "entity.create",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/DeleteArgs"
+                  },
+                  "operation": {
+                    "const": "entity.delete",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/RenameArgs"
+                  },
+                  "operation": {
+                    "const": "entity.rename",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/ReparentArgs"
+                  },
+                  "operation": {
+                    "const": "entity.reparent",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/WriteArgs"
+                  },
+                  "operation": {
+                    "const": "component.add",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/WriteArgs"
+                  },
+                  "operation": {
+                    "const": "component.set",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/RemoveArgs"
+                  },
+                  "operation": {
+                    "const": "component.remove",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/TransformArgs"
+                  },
+                  "operation": {
+                    "const": "transform.set",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "CreateArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `CreateArgs`.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "mesh": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Mesh"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transform": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TransformPatch"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "visible": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "DeleteArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `DeleteArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id"
+            ],
+            "type": "object"
+          },
+          "Mesh": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Mesh`.",
+            "properties": {
+              "material": {
+                "type": "string"
+              },
+              "mesh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mesh",
+              "material"
+            ],
+            "type": "object"
+          },
+          "RemoveArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `RemoveArgs`.",
+            "properties": {
+              "component": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "component"
+            ],
+            "type": "object"
+          },
+          "RenameArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `RenameArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "ReparentArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `ReparentArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "entity_id",
+              "parent"
+            ],
+            "type": "object"
+          },
+          "TransformArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "transform": {
+                "$ref": "#/$defs/TransformPatch"
+              }
+            },
+            "required": [
+              "entity_id",
+              "transform"
+            ],
+            "type": "object"
+          },
+          "TransformPatch": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformPatch`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "WriteArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `WriteArgs`.",
+            "properties": {
+              "component": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "value": true
+            },
+            "required": [
+              "entity_id",
+              "component",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Batch`.",
+        "properties": {
+          "commands": {
+            "items": {
+              "$ref": "#/$defs/BatchOperation"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "commands"
+        ],
+        "title": "Batch",
+        "type": "object"
+      },
+      "name": "changes.apply",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Valida até 500 operações de entidade, componente e transformação sem confirmar.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "commands": [
+          {
+            "args": {
+              "entity_id": "50000000-0000-4000-8000-000000000002",
+              "name": "Objeto"
+            },
+            "operation": "entity.rename",
+            "version": 1
+          }
+        ],
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$defs": {
+          "BatchOperation": {
+            "description": "Formas permitidas de um passo no lote da cena. A revisão pertence ao lote.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/CreateArgs"
+                  },
+                  "operation": {
+                    "const": "entity.create",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/DeleteArgs"
+                  },
+                  "operation": {
+                    "const": "entity.delete",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/RenameArgs"
+                  },
+                  "operation": {
+                    "const": "entity.rename",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/ReparentArgs"
+                  },
+                  "operation": {
+                    "const": "entity.reparent",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/WriteArgs"
+                  },
+                  "operation": {
+                    "const": "component.add",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/WriteArgs"
+                  },
+                  "operation": {
+                    "const": "component.set",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/RemoveArgs"
+                  },
+                  "operation": {
+                    "const": "component.remove",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "args": {
+                    "$ref": "#/$defs/TransformArgs"
+                  },
+                  "operation": {
+                    "const": "transform.set",
+                    "type": "string"
+                  },
+                  "version": {
+                    "const": 1,
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "version",
+                  "args"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "CreateArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `CreateArgs`.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "mesh": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Mesh"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transform": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TransformPatch"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "visible": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "DeleteArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `DeleteArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id"
+            ],
+            "type": "object"
+          },
+          "Mesh": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Mesh`.",
+            "properties": {
+              "material": {
+                "type": "string"
+              },
+              "mesh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mesh",
+              "material"
+            ],
+            "type": "object"
+          },
+          "RemoveArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `RemoveArgs`.",
+            "properties": {
+              "component": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "component"
+            ],
+            "type": "object"
+          },
+          "RenameArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `RenameArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "ReparentArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `ReparentArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "entity_id",
+              "parent"
+            ],
+            "type": "object"
+          },
+          "TransformArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformArgs`.",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "transform": {
+                "$ref": "#/$defs/TransformPatch"
+              }
+            },
+            "required": [
+              "entity_id",
+              "transform"
+            ],
+            "type": "object"
+          },
+          "TransformPatch": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformPatch`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "WriteArgs": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `WriteArgs`.",
+            "properties": {
+              "component": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "value": true
+            },
+            "required": [
+              "entity_id",
+              "component",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Batch`.",
+        "properties": {
+          "commands": {
+            "items": {
+              "$ref": "#/$defs/BatchOperation"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "commands"
+        ],
+        "title": "Batch",
+        "type": "object"
+      },
+      "name": "changes.preview",
+      "output_schema": {
+        "$defs": {
+          "Difference": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Difference`.",
+            "properties": {
+              "after": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/LocalRecord"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "before": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/LocalRecord"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "LocalRecord": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `LocalRecord`.",
+            "properties": {
+              "mesh": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Mesh"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transform": {
+                "$ref": "#/$defs/TransformData"
+              },
+              "visible": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "transform"
+            ],
+            "type": "object"
+          },
+          "Mesh": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Mesh`.",
+            "properties": {
+              "material": {
+                "type": "string"
+              },
+              "mesh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mesh",
+              "material"
+            ],
+            "type": "object"
+          },
+          "TransformData": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformData`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position",
+              "rotation",
+              "scale"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `PreviewResult`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "differences": {
+            "items": {
+              "$ref": "#/$defs/Difference"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed",
+          "differences",
+          "warnings"
+        ],
+        "title": "PreviewResult",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": false,
+      "requires_revision": true,
+      "reversible": false,
+      "verify_with": "changes.preview",
+      "version": 1
+    },
+    {
+      "description": "Contrato de uma operação visível.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "UNKNOWN_OPERATION"
+      ],
+      "example": {
+        "name": "engine.status"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Identificador exato de operação no catálogo.",
+        "properties": {
+          "name": {
+            "description": "Nome qualificado.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "Lookup",
+        "type": "object"
+      },
+      "name": "commands.describe",
+      "output_schema": {
+        "$defs": {
+          "Code": {
+            "description": "Códigos públicos independentes do texto do erro.",
+            "enum": [
+              "DUPLICATE_OPERATION",
+              "UNKNOWN_OPERATION",
+              "INVALID_ARGUMENT",
+              "UNSUPPORTED_VERSION",
+              "INVALID_TRANSITION",
+              "REVISION_CONFLICT",
+              "ACCESS_DENIED",
+              "INTERNAL_ERROR",
+              "NOT_FOUND",
+              "DUPLICATE_ID",
+              "HIERARCHY_CYCLE",
+              "MISSING_PARENT",
+              "INVALID_TRANSFORM",
+              "IDEMPOTENCY_MISMATCH",
+              "HISTORY_BLOCKED",
+              "STALE_CURSOR"
+            ],
+            "type": "string"
+          },
+          "Effect": {
+            "description": "Classificação usada para separar consultas de controle.",
+            "oneOf": [
+              {
+                "const": "query",
+                "description": "Leitura pura.",
+                "type": "string"
+              },
+              {
+                "const": "lifecycle",
+                "description": "Transição local.",
+                "type": "string"
+              },
+              {
+                "const": "authoring",
+                "description": "Alteração reversível do projeto em memória.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Metadados e schemas do argumento e resultado da operação.",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "effect": {
+            "$ref": "#/$defs/Effect"
+          },
+          "errors": {
+            "description": "Erros possíveis no despacho desta operação.",
+            "items": {
+              "$ref": "#/$defs/Code"
+            },
+            "type": "array"
+          },
+          "example": true,
+          "headless": {
+            "type": "boolean"
+          },
+          "input_schema": true,
+          "name": {
+            "type": "string"
+          },
+          "output_schema": true,
+          "permission": {
+            "type": "string"
+          },
+          "requires_request_id": {
+            "description": "O chamador precisa fornecer uma chave de correlação.",
+            "type": "boolean"
+          },
+          "requires_revision": {
+            "description": "O chamador precisa informar expected_revision.",
+            "type": "boolean"
+          },
+          "reversible": {
+            "type": "boolean"
+          },
+          "verify_with": {
+            "type": "string"
+          },
+          "version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "description",
+          "effect",
+          "permission",
+          "headless",
+          "reversible",
+          "errors",
+          "requires_revision",
+          "requires_request_id",
+          "example",
+          "input_schema",
+          "output_schema",
+          "verify_with"
+        ],
+        "title": "Descriptor",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "commands.describe",
+      "version": 1
+    },
+    {
+      "description": "Operações autorizadas em ordem de nome.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "commands.list",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "items": {
+          "type": "string"
+        },
+        "title": "Array_of_string",
+        "type": "array"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "commands.list",
+      "version": 1
+    },
+    {
+      "description": "Adiciona engine.visibility (booleano) ou engine.mesh_renderer (mesh e material lógicos).",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "component": "engine.visibility",
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001",
+        "value": true
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `ComponentAdd`.",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "value": true
+        },
+        "required": [
+          "scene_id",
+          "entity_id",
+          "component",
+          "value"
+        ],
+        "title": "ComponentAdd",
+        "type": "object"
+      },
+      "name": "component.add",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Consulta engine.name, engine.transform, engine.parent, engine.children, engine.visibility ou engine.mesh_renderer.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND"
+      ],
+      "example": {
+        "component": "engine.visibility",
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `ComponentGet`.",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id",
+          "component"
+        ],
+        "title": "ComponentGet",
+        "type": "object"
+      },
+      "name": "component.get",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `ComponentValue`.",
+        "properties": {
+          "value": true
+        },
+        "required": [
+          "value"
+        ],
+        "title": "ComponentValue",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "component.get",
+      "version": 1
+    },
+    {
+      "description": "Remove componente opcional de visibilidade ou malha.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "component": "engine.visibility",
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `ComponentRemove`.",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id",
+          "component"
+        ],
+        "title": "ComponentRemove",
+        "type": "object"
+      },
+      "name": "component.remove",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Atualiza componente existente. Edite a hierarquia via entity.reparent.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "component": "engine.visibility",
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001",
+        "value": false
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `ComponentSet`.",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "value": true
+        },
+        "required": [
+          "scene_id",
+          "entity_id",
+          "component",
+          "value"
+        ],
+        "title": "ComponentSet",
+        "type": "object"
+      },
+      "name": "component.set",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Capacidades concedidas nesta sessão.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.capabilities",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "items": {
+          "type": "string"
+        },
+        "title": "Array_of_string",
+        "type": "array"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.capabilities",
+      "version": 1
+    },
+    {
+      "description": "Resumo do ambiente lógico e catálogo autorizado.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.describe",
+      "output_schema": {
+        "$defs": {
+          "Version": {
+            "description": "Versões distintas do pacote e do contrato.",
+            "properties": {
+              "api_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "engine_version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "api_version"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Descoberta resumida da sessão.",
+        "properties": {
+          "headless": {
+            "type": "boolean"
+          },
+          "operations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "version": {
+            "$ref": "#/$defs/Version"
+          }
+        },
+        "required": [
+          "version",
+          "headless",
+          "operations"
+        ],
+        "title": "Description",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.describe",
+      "version": 1
+    },
+    {
+      "description": "Inicia uma instância pronta.",
+      "effect": "lifecycle",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "ACCESS_DENIED",
+        "INVALID_TRANSITION",
+        "REVISION_CONFLICT"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.start",
+      "output_schema": {
+        "$defs": {
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Estado atual, sem recursos transitórios.",
+        "properties": {
+          "phase": {
+            "$ref": "#/$defs/State",
+            "description": "Fase lógica."
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": false,
+      "verify_with": "engine.status",
+      "version": 1
+    },
+    {
+      "description": "Fase da instância.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.status",
+      "output_schema": {
+        "$defs": {
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Estado atual, sem recursos transitórios.",
+        "properties": {
+          "phase": {
+            "$ref": "#/$defs/State",
+            "description": "Fase lógica."
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.status",
+      "version": 1
+    },
+    {
+      "description": "Encerra uma instância em execução.",
+      "effect": "lifecycle",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "ACCESS_DENIED",
+        "INVALID_TRANSITION",
+        "REVISION_CONFLICT"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.stop",
+      "output_schema": {
+        "$defs": {
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Estado atual, sem recursos transitórios.",
+        "properties": {
+          "phase": {
+            "$ref": "#/$defs/State",
+            "description": "Fase lógica."
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": false,
+      "verify_with": "engine.status",
+      "version": 1
+    },
+    {
+      "description": "Versões do pacote e da API.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "engine.version",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Versões distintas do pacote e do contrato.",
+        "properties": {
+          "api_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "engine_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "engine_version",
+          "api_version"
+        ],
+        "title": "Version",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "engine.version",
+      "version": 1
+    },
+    {
+      "description": "Cria entidade com UUID opcional e transformação local padrão de identidade.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "id": "50000000-0000-4000-8000-000000000002",
+        "name": "Cubo",
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$defs": {
+          "Mesh": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Mesh`.",
+            "properties": {
+              "material": {
+                "type": "string"
+              },
+              "mesh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mesh",
+              "material"
+            ],
+            "type": "object"
+          },
+          "TransformPatch": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformPatch`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `EntityCreate`.",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mesh": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Mesh"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transform": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TransformPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visible": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "name"
+        ],
+        "title": "EntityCreate",
+        "type": "object"
+      },
+      "name": "entity.create",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Remove a entidade se não deixar filhos órfãos.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `EntityDelete`.",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id"
+        ],
+        "title": "EntityDelete",
+        "type": "object"
+      },
+      "name": "entity.delete",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Inspeciona dados locais, filhos, matriz global e limites.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND"
+      ],
+      "example": {
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `EntityGet`.",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id"
+        ],
+        "title": "EntityGet",
+        "type": "object"
+      },
+      "name": "entity.get",
+      "output_schema": {
+        "$defs": {
+          "Mesh": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Mesh`.",
+            "properties": {
+              "material": {
+                "type": "string"
+              },
+              "mesh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mesh",
+              "material"
+            ],
+            "type": "object"
+          },
+          "TransformData": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformData`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position",
+              "rotation",
+              "scale"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Entity`.",
+        "properties": {
+          "children": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "global": {
+            "items": {
+              "format": "float",
+              "type": "number"
+            },
+            "maxItems": 16,
+            "minItems": 16,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mesh": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Mesh"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transform": {
+            "$ref": "#/$defs/TransformData"
+          },
+          "visible": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "world_bounds": {
+            "items": {
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "children",
+          "transform",
+          "global"
+        ],
+        "title": "Entity",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "entity.get",
+      "version": 1
+    },
+    {
+      "description": "Define o nome sem alterar o UUID.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "name": "Base",
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `EntityRename`.",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id",
+          "name"
+        ],
+        "title": "EntityRename",
+        "type": "object"
+      },
+      "name": "entity.rename",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Troca o pai mantendo a transformação local. Use null para soltar.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "parent": null,
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `EntityReparent`.",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id",
+          "parent"
+        ],
+        "title": "EntityReparent",
+        "type": "object"
+      },
+      "name": "entity.reparent",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Transições confirmadas desde a criação da instância.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "history.list",
+      "output_schema": {
+        "$defs": {
+          "Event": {
+            "description": "Evento de transição confirmada, ordenado por revisão local.",
+            "properties": {
+              "operation": {
+                "type": "string"
+              },
+              "phase": {
+                "$ref": "#/$defs/State"
+              },
+              "revision": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "revision",
+              "operation",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "State": {
+            "description": "Fase pública da instância.",
+            "enum": [
+              "ready",
+              "running",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "items": {
+          "$ref": "#/$defs/Event"
+        },
+        "title": "Array_of_Event",
+        "type": "array"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "history.list",
+      "version": 1
+    },
+    {
+      "description": "Refaz a transação indicada no topo global.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "transaction_id": "tx9"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `History`.",
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_id"
+        ],
+        "title": "History",
+        "type": "object"
+      },
+      "name": "history.redo",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Desfaz a transação indicada no topo global.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "transaction_id": "tx9"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `History`.",
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_id"
+        ],
+        "title": "History",
+        "type": "object"
+      },
+      "name": "history.undo",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Cria uma cena vazia. UUID opcional e nome não vazio.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "id": "50000000-0000-4000-8000-000000000001",
+        "name": "Exemplo"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `SceneCreate`.",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "SceneCreate",
+        "type": "object"
+      },
+      "name": "scene.create",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Resume a cena e indica o topo global do histórico.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND"
+      ],
+      "example": {
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `SceneDescribe`.",
+        "properties": {
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id"
+        ],
+        "title": "SceneDescribe",
+        "type": "object"
+      },
+      "name": "scene.describe",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `SceneInfo`.",
+        "properties": {
+          "count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "redo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "undo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "name",
+          "count"
+        ],
+        "title": "SceneInfo",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "scene.describe",
+      "version": 1
+    },
+    {
+      "description": "Lista as cenas por UUID.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND"
+      ],
+      "example": {},
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Consulta sem argumentos.",
+        "title": "Empty",
+        "type": "object"
+      },
+      "name": "scene.list",
+      "output_schema": {
+        "$defs": {
+          "SceneSummary": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `SceneSummary`.",
+            "properties": {
+              "count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "scene_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scene_id",
+              "name",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Scenes`.",
+        "properties": {
+          "redo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/$defs/SceneSummary"
+            },
+            "type": "array"
+          },
+          "undo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scenes"
+        ],
+        "title": "Scenes",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "scene.list",
+      "version": 1
+    },
+    {
+      "description": "Pagina entidades por UUID. De 1 a 200 por página, cursor vinculado à cena e revisão.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "STALE_CURSOR"
+      ],
+      "example": {
+        "limit": 10,
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `SceneQuery`.",
+        "properties": {
+          "cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limit": {
+            "format": "uint",
+            "maximum": 200,
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id"
+        ],
+        "title": "SceneQuery",
+        "type": "object"
+      },
+      "name": "scene.query",
+      "output_schema": {
+        "$defs": {
+          "Entity": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Entity`.",
+            "properties": {
+              "children": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "global": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 16,
+                "minItems": 16,
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              },
+              "mesh": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Mesh"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transform": {
+                "$ref": "#/$defs/TransformData"
+              },
+              "visible": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "world_bounds": {
+                "items": {
+                  "items": {
+                    "format": "float",
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "children",
+              "transform",
+              "global"
+            ],
+            "type": "object"
+          },
+          "Mesh": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `Mesh`.",
+            "properties": {
+              "material": {
+                "type": "string"
+              },
+              "mesh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mesh",
+              "material"
+            ],
+            "type": "object"
+          },
+          "TransformData": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformData`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position",
+              "rotation",
+              "scale"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Page`.",
+        "properties": {
+          "entities": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "entities"
+        ],
+        "title": "Page",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "scene.query",
+      "version": 1
+    },
+    {
+      "description": "Lê transformação local e matriz global por colunas. Distâncias em metros.",
+      "effect": "query",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND"
+      ],
+      "example": {
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "headless": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `TransformGet`.",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id"
+        ],
+        "title": "TransformGet",
+        "type": "object"
+      },
+      "name": "transform.get",
+      "output_schema": {
+        "$defs": {
+          "TransformData": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformData`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position",
+              "rotation",
+              "scale"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Transforms`.",
+        "properties": {
+          "global": {
+            "items": {
+              "format": "float",
+              "type": "number"
+            },
+            "maxItems": 16,
+            "minItems": 16,
+            "type": "array"
+          },
+          "transform": {
+            "$ref": "#/$defs/TransformData"
+          },
+          "world_bounds": {
+            "items": {
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "transform",
+          "global"
+        ],
+        "title": "Transforms",
+        "type": "object"
+      },
+      "permission": "engine.read",
+      "requires_request_id": false,
+      "requires_revision": false,
+      "reversible": false,
+      "verify_with": "transform.get",
+      "version": 1
+    },
+    {
+      "description": "Altera posição local em metros, rotação XYZW ou escala.",
+      "effect": "authoring",
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED_VERSION",
+        "INTERNAL_ERROR",
+        "NOT_FOUND",
+        "REVISION_CONFLICT",
+        "ACCESS_DENIED",
+        "DUPLICATE_ID",
+        "HIERARCHY_CYCLE",
+        "MISSING_PARENT",
+        "INVALID_TRANSFORM",
+        "IDEMPOTENCY_MISMATCH",
+        "HISTORY_BLOCKED"
+      ],
+      "example": {
+        "entity_id": "50000000-0000-4000-8000-000000000002",
+        "scene_id": "50000000-0000-4000-8000-000000000001",
+        "transform": {
+          "position": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "headless": true,
+      "input_schema": {
+        "$defs": {
+          "TransformPatch": {
+            "additionalProperties": false,
+            "description": "Contrato v1 de `TransformPatch`.",
+            "properties": {
+              "position": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "rotation": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "scale": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `TransformSet`.",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transform": {
+            "$ref": "#/$defs/TransformPatch"
+          }
+        },
+        "required": [
+          "scene_id",
+          "entity_id",
+          "transform"
+        ],
+        "title": "TransformSet",
+        "type": "object"
+      },
+      "name": "transform.set",
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Contrato v1 de `Receipt`.",
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scene_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scene_id",
+          "created",
+          "changed"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "permission": "engine.control",
+      "requires_request_id": true,
+      "requires_revision": true,
+      "reversible": true,
+      "verify_with": "scene.list",
+      "version": 1
+    }
+  ],
+  "request": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "Pedido v1. O identificador serve para correlacionar chamadas locais.",
+    "properties": {
+      "api_version": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "args": true,
+      "expected_revision": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "operation": {
+        "type": "string"
+      },
+      "request_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "version": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "api_version",
+      "operation",
+      "version",
+      "args"
+    ],
+    "title": "Request",
+    "type": "object"
+  },
+  "response": {
+    "$defs": {
+      "Code": {
+        "description": "Códigos públicos independentes do texto do erro.",
+        "enum": [
+          "DUPLICATE_OPERATION",
+          "UNKNOWN_OPERATION",
+          "INVALID_ARGUMENT",
+          "UNSUPPORTED_VERSION",
+          "INVALID_TRANSITION",
+          "REVISION_CONFLICT",
+          "ACCESS_DENIED",
+          "INTERNAL_ERROR",
+          "NOT_FOUND",
+          "DUPLICATE_ID",
+          "HIERARCHY_CYCLE",
+          "MISSING_PARENT",
+          "INVALID_TRANSFORM",
+          "IDEMPOTENCY_MISMATCH",
+          "HISTORY_BLOCKED",
+          "STALE_CURSOR"
+        ],
+        "type": "string"
+      },
+      "Failure": {
+        "description": "Detalhe estruturado sem expor dados de outra sessão.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/Code"
+          },
+          "message": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "operation",
+          "path",
+          "message"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Resultado v1. Apenas um de result ou error está presente.",
+    "oneOf": [
+      {
+        "not": {
+          "required": [
+            "error"
+          ]
+        },
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      {
+        "not": {
+          "required": [
+            "result"
+          ]
+        },
+        "properties": {
+          "error": {
+            "type": "object"
+          },
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    ],
+    "properties": {
+      "error": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Failure"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Motivo de uma chamada rejeitada."
+      },
+      "ok": {
+        "description": "Indica qual ramo da resposta está presente.",
+        "type": "boolean"
+      },
+      "request_id": {
+        "description": "Correlação recebida na chamada, quando informada.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "result": {
+        "description": "Objeto ou lista descritos pelo schema da operação em sucesso."
+      },
+      "revision": {
+        "description": "Número de transições confirmadas nesta instância.",
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "ok",
+      "revision"
+    ],
+    "title": "Response",
+    "type": "object"
+  }
+}

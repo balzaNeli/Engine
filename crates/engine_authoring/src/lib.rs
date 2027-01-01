@@ -10,7 +10,10 @@ pub enum Access {
     Read,
     Control,
 }
-/// Conjunto fechado de executores compilados em M1.
+mod catalog;
+mod project;
+pub use catalog::SceneOp;
+/// Conjunto fechado de executores compilados.
 #[derive(Clone, Copy)]
 pub enum Operation {
     Version,
@@ -22,6 +25,7 @@ pub enum Operation {
     History,
     Start,
     Stop,
+    Scene(SceneOp),
 }
 fn schema<T: JsonSchema>() -> Value {
     schema_for!(T).to_value()
@@ -30,6 +34,7 @@ impl Operation {
     fn metadata(self) -> Descriptor {
         use Operation::*;
         let (name, description, output_schema) = match self {
+            Scene(op) => return op.metadata(),
             Version => (
                 "engine.version",
                 "Versões do pacote e da API.",
@@ -148,6 +153,9 @@ impl Registry {
         ] {
             r.register(op)?;
         }
+        for op in SceneOp::ALL {
+            r.register(Operation::Scene(op))?;
+        }
         Ok(r)
     }
     /// Registra uma operação uma vez, sem sobrescrever uma anterior.
@@ -180,22 +188,23 @@ impl Registry {
     pub fn list(&self, access: Access) -> Vec<String> {
         self.0
             .values()
-            .filter(|(_, d)| access == Access::Control || d.effect == Effect::Query)
+            .filter(|(_, d)| access == Access::Control || d.permission == "engine.read")
             .map(|(_, d)| d.name.clone())
             .collect()
     }
     /// Oculta operações sem autorização.
     pub fn describe(&self, name: &str, access: Access) -> Option<&Descriptor> {
         let (_, d) = self.0.get(name)?;
-        (access == Access::Control || d.effect == Effect::Query).then_some(d)
+        (access == Access::Control || d.permission == "engine.read").then_some(d)
     }
 }
 
 use engine_core::{Action, Lifecycle, Phase};
 use serde::Serialize;
 
-/// Instância local sem projeto. A revisão conta transições desta sessão.
+/// Instância local com revisões independentes de sessão e autoria em memória.
 pub struct Engine {
+    project: project::Project,
     registry: Registry,
     access: Access,
     state: Lifecycle,
@@ -224,11 +233,20 @@ fn encode(value: impl Serialize) -> Result<Value, Problem> {
 impl Engine {
     /// Cria uma instância pronta. Falha se o catálogo compilado contiver colisões.
     pub fn new(access: Access) -> Result<Self, Code> {
+        Self::with_history_limits(access, 1000, 64 * 1024 * 1024)
+    }
+    /// Define tetos positivos de entradas e bytes dos dados reversíveis.
+    /// O orçamento exclui índices, recibos e overhead do alocador.
+    pub fn with_history_limits(access: Access, entries: usize, bytes: usize) -> Result<Self, Code> {
+        if entries == 0 || bytes == 0 {
+            return Err(Code::InvalidArgument);
+        }
         Ok(Self {
             registry: Registry::standard()?,
             access,
             state: Lifecycle::default(),
             events: Vec::new(),
+            project: project::Project::new(entries, bytes),
         })
     }
     /// Transições confirmadas. A máquina permite no máximo duas por instância.
@@ -253,7 +271,14 @@ impl Engine {
         };
         Response {
             ok: error.is_none(),
-            revision: self.revision(),
+            revision: if matches!(
+                self.registry.0.get(&r.operation),
+                Some((Operation::Scene(_), _))
+            ) {
+                self.project.revision
+            } else {
+                self.revision()
+            },
             request_id: r.request_id.clone(),
             result,
             error,
@@ -290,7 +315,8 @@ impl Engine {
             ));
         }
         if !r.args.is_object()
-            || (!matches!(op, Operation::Lookup) && Empty::deserialize(&r.args).is_err())
+            || (!matches!(op, Operation::Lookup | Operation::Scene(_))
+                && Empty::deserialize(&r.args).is_err())
         {
             return Err((
                 Code::InvalidArgument,
@@ -304,6 +330,7 @@ impl Engine {
     pub fn query(&self, r: &Request) -> Response {
         let res = self.validated(r, Effect::Query).and_then(|op| match op {
             Operation::Version => encode(version()),
+            Operation::Scene(op) => self.project.query(op, r),
             Operation::Status => encode(status(self.state.phase())),
             Operation::Describe => encode(Description {
                 version: version(),
@@ -334,6 +361,18 @@ impl Engine {
     }
     /// Executa controle local sob revisão esperada. Uma falha preserva todo o estado.
     pub fn execute(&mut self, r: &Request) -> Response {
+        if let Some((Operation::Scene(op), _)) = self.registry.0.get(&r.operation) {
+            let outcome = self
+                .validated(r, Effect::Authoring)
+                .and_then(|_| self.project.execute(*op, r));
+            return match outcome {
+                Ok((revision, value)) => Response {
+                    revision,
+                    ..self.reply(r, Ok(value))
+                },
+                Err(problem) => self.reply(r, Err(problem)),
+            };
+        }
         let res = self.validated(r, Effect::Lifecycle).and_then(|op| {
             if r.request_id
                 .as_deref()

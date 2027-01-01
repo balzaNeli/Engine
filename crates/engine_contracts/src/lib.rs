@@ -1,5 +1,6 @@
-//! Contratos JSON v1 para a sessão lógica sem projeto.
+//! Contratos JSON v1 para sessão e autoria em memória.
 #![warn(missing_docs)]
+pub mod scene;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -26,6 +27,8 @@ pub enum Effect {
     Query,
     /// Transição local.
     Lifecycle,
+    /// Alteração reversível do projeto em memória.
+    Authoring,
 }
 /// Códigos públicos independentes do texto do erro.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, JsonSchema)]
@@ -40,6 +43,14 @@ pub enum Code {
     RevisionConflict,
     AccessDenied,
     InternalError,
+    NotFound,
+    DuplicateId,
+    HierarchyCycle,
+    MissingParent,
+    InvalidTransform,
+    IdempotencyMismatch,
+    HistoryBlocked,
+    StaleCursor,
 }
 /// Detalhe estruturado sem expor dados de outra sessão.
 #[derive(Debug, Serialize, JsonSchema)]
